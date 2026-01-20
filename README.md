@@ -1,5 +1,4 @@
 
-```md
 # 🧠 Kannada OCR Enhanced (ResNet50 / Swin Transformer)
 
 This project is a **web-based Kannada OCR Training + Prediction system**.
