@@ -1,0 +1,1971 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kannada OCR - Enhanced</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Kannada&display=swap" rel="stylesheet">
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #1a1a2e;
+            min-height: 100vh;
+            padding: 20px;
+            color: #eee;
+        }
+
+        .container { max-width: 1800px; margin: 0 auto; }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-content { flex: 1; text-align: center; }
+        .header h1 { font-size: 2.5em; margin-bottom: 10px; }
+
+        .theme-toggle {
+            background: rgba(255,255,255,0.1);
+            border: 2px solid rgba(255,255,255,0.2);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.85em;
+            transition: all 0.3s;
+        }
+
+        .theme-toggle:hover {
+            background: rgba(255,255,255,0.2);
+            transform: translateY(-2px);
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 700px 1fr;
+            gap: 20px;
+        }
+
+        .left-column {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .left-sidebar {
+            background: #16213e;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+        }
+
+        .sidebar-title {
+            font-size: 1.2em;
+            font-weight: 600;
+            color: #64b5f6;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        /* ✅ 5 tabs */
+        .section-tabs {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 6px;
+            margin-bottom: 18px;
+        }
+
+        .tab-btn {
+            padding: 8px 4px;
+            background: #0f3460;
+            border: none;
+            color: #aaa;
+            cursor: pointer;
+            font-size: 0.7em;
+            border-radius: 10px;
+            transition: all 0.3s;
+            font-weight: 700;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        .category-label {
+            font-size: 0.75em;
+            color: #888;
+            text-transform: uppercase;
+            margin: 15px 0 10px;
+            padding: 5px 0;
+            border-bottom: 1px solid #2d4059;
+            font-weight: 600;
+        }
+
+        .char-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+            gap: 6px;
+            margin-bottom: 15px;
+        }
+
+        .char-item {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 40px;
+            background: #0f3460;
+            border: 2px solid #2d4059;
+            font-size: 1.2rem;
+            font-family: 'Noto Sans Kannada', sans-serif;
+            color: #eee;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-radius: 8px;
+
+            /* ✅ Safari warning fix */
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        .char-item:hover {
+            background: #667eea;
+            border-color: #667eea;
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .char-item.selected {
+            background: #4CAF50;
+            border-color: #4CAF50;
+            color: white;
+            animation: pulse 0.5s;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+        }
+
+        /* COMBO BUILDER */
+        .combination-builder {
+            background: linear-gradient(135deg, #2d4059 0%, #1a2942 100%);
+            border: 2px solid #667eea;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 12px;
+        }
+
+        .combination-builder h3 {
+            font-size: 0.8em;
+            color: #64b5f6;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .combination-display {
+            background: #0f3460;
+            border: 2px solid #667eea;
+            padding: 15px;
+            text-align: center;
+            font-size: 2rem;
+            font-family: 'Noto Sans Kannada', sans-serif;
+            margin-bottom: 10px;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            color: #eee;
+        }
+
+        .combo-btn {
+            width: 100%;
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.85em;
+            margin-bottom: 8px;
+            transition: all 0.3s;
+        }
+
+        .combo-btn.use {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            color: white;
+        }
+
+        .combo-btn.clear {
+            background: linear-gradient(135deg, #f44336 0%, #da190b 100%);
+            color: white;
+        }
+
+        .combo-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+
+        /* BATCH TRAINING */
+        .batch-section {
+            background: linear-gradient(135deg, #3d2f1f 0%, #4a3520 100%);
+            border: 2px solid #ffc107;
+            padding: 15px;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .batch-section h3 {
+            font-size: 0.8em;
+            color: #ffc107;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+
+        .batch-section p {
+            font-size: 0.75em;
+            color: #daa520;
+            margin-bottom: 10px;
+        }
+
+        .batch-layout{
+            display:grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 14px;
+            margin-top: 10px;
+            align-items: start;
+        }
+
+        .file-upload-btn {
+            width: 100%;
+            padding: 10px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-size: 0.85em;
+            font-weight: 700;
+            border-radius: 8px;
+            transition: all 0.3s;
+            margin-bottom: 10px;
+        }
+
+        .file-upload-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+
+        .file-list {
+            background: #0f3460;
+            border: 1px solid #2d4059;
+            padding: 10px;
+            border-radius: 8px;
+            max-height: 180px;
+            overflow-y: auto;
+            margin-bottom: 10px;
+            display: none;
+        }
+
+        .file-list.show { display: block; }
+
+        .file-item {
+            padding: 6px;
+            font-size: 0.75em;
+            color: #aaa;
+            border-bottom: 1px solid #2d4059;
+            word-break: break-word;
+        }
+
+        .batch-char-input {
+            width: 100%;
+            max-width: 260px;
+            padding: 12px;
+            font-size: 1.7rem;
+            font-family: 'Noto Sans Kannada', sans-serif;
+            text-align: center;
+            border: 2px solid #ffc107;
+            border-radius: 10px;
+            margin: 10px auto;
+            background: #0f3460;
+            color: #fff;
+            display: block;
+        }
+
+        .batch-train-btn {
+            width: 100%;
+            max-width: 260px;
+            padding: 12px;
+            margin: 0 auto;
+            display: block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-size: 0.85em;
+            font-weight: 700;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .batch-train-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+
+        .batch-train-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .progress-container {
+            margin-top: 10px;
+            display: none;
+            max-width: 260px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .progress-container.show { display: block; }
+
+        .progress-bar {
+            width: 100%;
+            height: 24px;
+            background: #0f3460;
+            border: 2px solid #2d4059;
+            border-radius: 8px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4CAF50, #45a049);
+            transition: width 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 0.8em;
+        }
+
+        .progress-text {
+            text-align: center;
+            color: #aaa;
+            font-size: 0.75em;
+        }
+
+        #batch-tab .section-tabs {
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+            margin-top: 10px;
+        }
+        #batch-tab .tab-btn {
+            padding: 6px 3px;
+            font-size: 0.7em;
+        }
+
+        /* HISTORY */
+        .history-section {
+            background: linear-gradient(135deg, #1e4d4d 0%, #2d6363 100%);
+            border: 2px solid #4CAF50;
+            padding: 15px;
+            border-radius: 12px;
+        }
+
+        .history-section h3 {
+            font-size: 0.8em;
+            color: #4CAF50;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+
+        .history-list {
+            max-height: 420px;
+            overflow-y: auto;
+            animation: slideInFromRight 0.4s ease-out;
+        }
+
+        .history-item {
+            background: rgba(0,0,0,0.25);
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            border-left: 4px solid #4CAF50;
+        }
+
+        .history-item:hover { background: rgba(0,0,0,0.35); }
+
+        .history-char {
+            font-size: 1.5rem;
+            font-family: 'Noto Sans Kannada', sans-serif;
+            color: #4CAF50;
+            margin-bottom: 5px;
+        }
+
+        .history-details {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            font-size: 0.7em;
+            color: #bbb;
+        }
+
+        .history-loss {
+            color: #667eea;
+            font-weight: 700;
+        }
+
+        /* METRICS CARD */
+        .metrics-card {
+            background: #16213e;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+        }
+
+        .metrics-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .metrics-header h2 {
+            color: #64b5f6;
+            font-size: 1.4em;
+        }
+
+        .metric-box {
+            background: linear-gradient(135deg, #4a3520 0%, #5c4226 100%);
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            text-align: center;
+        }
+
+        .metric-label {
+            font-size: 0.85em;
+            color: #aaa;
+            margin-bottom: 5px;
+        }
+
+        .metric-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #64b5f6;
+        }
+
+        .accuracy-display {
+            background: linear-gradient(135deg, #1e4d4d 0%, #2d6363 100%);
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 12px;
+            text-align: center;
+        }
+
+        .accuracy-value {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #4CAF50;
+        }
+
+        /* LOSS DISPLAY */
+        .loss-display {
+            background: linear-gradient(135deg, #3b2b5c 0%, #2a1f4a 100%);
+            padding: 15px;
+            border-radius: 12px;
+            margin-top: 12px;
+            text-align: center;
+            border: 2px solid rgba(102, 126, 234, 0.5);
+        }
+
+        .loss-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #ffc107;
+        }
+
+        .loss-trend {
+            font-size: 0.75em;
+            color: #aaa;
+            margin-top: 8px;
+            word-break: break-word;
+        }
+
+        /* MAIN CARD */
+        .main-card {
+            background: #16213e;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+        }
+
+        .backbone-selector {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+        }
+
+        .backbone-selector h2 {
+            color: white;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+            text-align: center;
+        }
+
+        .backbone-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        .backbone-btn {
+            flex: 1;
+            max-width: 200px;
+            padding: 15px 25px;
+            font-size: 1em;
+            font-weight: 700;
+            border: 3px solid white;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: rgba(255,255,255,0.2);
+            color: white;
+        }
+
+        .backbone-btn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateY(-2px);
+        }
+
+        .backbone-btn.active {
+            background: white;
+            color: #667eea;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .backbone-status {
+            text-align: center;
+            color: white;
+            margin-top: 10px;
+            font-size: 0.9em;
+        }
+
+        /* ✅ Epoch slider styles */
+        .epoch-control {
+            background: linear-gradient(135deg, #2d4059 0%, #1a2942 100%);
+            border: 2px solid #ffc107;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+        }
+        .epoch-control h3 {
+            font-size: 0.9em;
+            color: #ffc107;
+            margin-bottom: 12px;
+            text-align: center;
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+        .epoch-slider-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .epoch-slider {
+            flex: 1;
+            height: 8px;
+            border-radius: 5px;
+            background: #0f3460;
+            outline: none;
+
+            /* ✅ Safari compatibility */
+            -webkit-appearance: none;
+            appearance: none;
+        }
+        .epoch-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #ffc107;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(255, 193, 7, 0.5);
+            transition: all 0.2s;
+        }
+        .epoch-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.1);
+            box-shadow: 0 3px 12px rgba(255, 193, 7, 0.7);
+        }
+        .epoch-slider::-moz-range-thumb {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #ffc107;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 2px 8px rgba(255, 193, 7, 0.5);
+        }
+        .epoch-display {
+            background: #ffc107;
+            color: #1a1a2e;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 1.1em;
+            min-width: 60px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(255, 193, 7, 0.3);
+        }
+        .epoch-info {
+            text-align: center;
+            color: #daa520;
+            font-size: 0.75em;
+            margin-top: 8px;
+        }
+
+        .mode-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            justify-content: center;
+        }
+
+        .mode-btn {
+            padding: 12px 30px;
+            font-size: 1em;
+            font-weight: 700;
+            border: 2px solid #667eea;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #0f3460;
+            color: #64b5f6;
+        }
+
+        .mode-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .canvas-container {
+            text-align: center;
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        canvas {
+            border: 3px solid #667eea;
+            border-radius: 15px;
+            cursor: crosshair;
+            background: white;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .paste-hint {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(102, 126, 234, 0.9);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 8px;
+            font-size: 0.8em;
+            pointer-events: none;
+        }
+
+        .upload-area {
+            display: none;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .upload-area.active { display: block; }
+
+        .upload-box {
+            border: 3px dashed #667eea;
+            border-radius: 15px;
+            padding: 40px;
+            background: #0f3460;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .upload-box:hover {
+            background: #1a4270;
+            border-color: #764ba2;
+        }
+
+        .upload-box.dragover {
+            background: #2a5490;
+            border-color: #4CAF50;
+        }
+
+        .upload-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .control-group { display: flex; flex-direction: column; }
+
+        label {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #aaa;
+            font-size: 0.9em;
+        }
+
+        input, select {
+            padding: 12px;
+            border: 2px solid #2d4059;
+            border-radius: 10px;
+            font-size: 1em;
+            background: #0f3460;
+            color: #eee;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            flex: 1;
+            min-width: 130px;
+            padding: 15px 20px;
+            font-size: 1em;
+            font-weight: 700;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .train-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .predict-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .clear-btn { background: #f44336; color: white; }
+        .save-btn { background: #4CAF50; color: white; }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.2);
+        }
+
+        .results {
+            margin-top: 25px;
+            padding: 20px;
+            background: linear-gradient(135deg, #1e3a5f 0%, #2a4365 100%);
+            border-radius: 15px;
+            display: none;
+        }
+
+        .results.show { display: block; }
+
+        .predicted-char {
+            font-size: 3em;
+            font-weight: bold;
+            text-align: center;
+            margin: 15px 0;
+            color: #667eea;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #4CAF50;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            z-index: 1000;
+            display: none;
+        }
+
+        .notification.show { display: block; animation: slideIn 0.3s ease; }
+
+        @keyframes slideInFromRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(400px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        /* ✅ Prediction UI */
+        .prediction-card {
+            text-align: center;
+            padding: 15px;
+        }
+
+        .confidence-bar {
+            width: 100%;
+            max-width: 400px;
+            margin: 15px auto 10px;
+            height: 18px;
+            background: rgba(255,255,255,0.15);
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .confidence-fill {
+            height: 100%;
+            width: 0%;
+            transition: width 0.4s ease;
+            background: linear-gradient(90deg, #4CAF50, #ffc107, #f44336);
+        }
+
+        .top3-list {
+            max-width: 450px;
+            margin: 15px auto 0;
+            text-align: left;
+            background: rgba(0,0,0,0.20);
+            padding: 12px;
+            border-radius: 12px;
+        }
+
+        .top3-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 8px;
+            border-bottom: 1px solid rgba(255,255,255,0.12);
+            font-size: 0.9em;
+            color: #ddd;
+        }
+
+        .top3-item:last-child {
+            border-bottom: none;
+        }
+
+        .top3-char {
+            font-size: 1.4em;
+            font-family: 'Noto Sans Kannada', sans-serif;
+            color: #64b5f6;
+            font-weight: 700;
+        }
+
+        .top3-conf {
+            color: #ffc107;
+            font-weight: 700;
+        }
+
+        @media (max-width: 1400px) {
+            .main-grid { grid-template-columns: 1fr; }
+            .left-column {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 20px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .left-column { grid-template-columns: 1fr; }
+            .section-tabs { grid-template-columns: repeat(3, 1fr); }
+        }
+    </style>
+
+</head>
+
+<body>
+<div class="container">
+    <div class="header">
+        <div style="width: 80px;"></div>
+        <div class="header-content">
+            <h1>🧠 Kannada OCR Enhanced</h1>
+            <p>ResNet50 / Swin Transformer | Advanced Training System</p>
+        </div>
+        <button class="theme-toggle" onclick="toggleTheme()">🌓</button>
+    </div>
+
+    <div class="main-grid">
+        <!-- LEFT COLUMN -->
+        <div class="left-column">
+
+            <!-- LEFT SIDEBAR -->
+            <div class="left-sidebar">
+                <h3 class="sidebar-title">🔤 Training Panel</h3>
+
+                <!-- ✅ 5 Tabs -->
+                <div class="section-tabs">
+                    <button class="tab-btn main-tab-btn active" onclick="switchTab('basic', event)">Basic</button>
+                    <button class="tab-btn main-tab-btn" onclick="switchTab('halegannada', event)">Hale</button>
+                    <button class="tab-btn main-tab-btn" onclick="switchTab('combo', event)">Combo</button>
+                    <button class="tab-btn main-tab-btn" onclick="switchTab('batch', event)">Batch</button>
+                    <button class="tab-btn main-tab-btn" onclick="switchTab('history', event)">History</button>
+                </div>
+
+                <!-- BASIC TAB -->
+                <div id="basic-tab" class="tab-content active">
+                    <div class="category-label">Vowels</div>
+                    <div class="char-grid" id="vowelsGrid"></div>
+
+                    <div class="category-label">Consonants</div>
+                    <div class="char-grid" id="consonantsGrid"></div>
+
+                    <div class="category-label">Numbers</div>
+                    <div class="char-grid" id="numbersGrid"></div>
+                </div>
+
+                <!-- ✅ HALEGANNADA TAB (UPDATED FULL) -->
+                <div id="halegannada-tab" class="tab-content">
+                    <div class="category-label">Hale Vowels (ಹಳೆಗನ್ನಡ ಸ್ವರಗಳು)</div>
+                    <div class="char-grid" id="haleVowelsGrid"></div>
+
+                    <div class="category-label">Hale Consonants (ಹಳೆಗನ್ನಡ ವ್ಯಂಜನಗಳು)</div>
+                    <div class="char-grid" id="haleConsonantsGrid"></div>
+
+                    <div class="category-label">Hale Consonant + Matra Combos (CV)</div>
+                    <div class="char-grid" id="haleCombosGrid"></div>
+
+                    <div style="font-size: 0.75em; color: #888; margin-top: 10px; text-align: center;">
+                        Ancient Kannada script characters + all CV combinations for manuscript OCR
+                    </div>
+                </div>
+
+                <!-- COMBO TAB -->
+                <div id="combo-tab" class="tab-content">
+                    <div class="combination-builder">
+                        <h3>🔨 Character Combination</h3>
+                        <div class="combination-display" id="combinationDisplay">
+                            <span style="color: #999; font-size: 0.9rem;">Select characters below</span>
+                        </div>
+                        <button class="combo-btn use" onclick="useCombination()">✓ Use Combination</button>
+                        <button class="combo-btn clear" onclick="clearCombination()">✗ Clear</button>
+                    </div>
+
+                    <div class="category-label">Consonants</div>
+                    <div class="char-grid" id="comboConsonantsGrid"></div>
+
+                    <div class="category-label">Vowel Signs</div>
+                    <div class="char-grid" id="vowelSignsGrid"></div>
+                </div>
+
+                <!-- BATCH TAB -->
+                <div id="batch-tab" class="tab-content">
+                    <div class="batch-section">
+                        <h3>📁 Batch Training</h3>
+                        <p>Upload multiple images (or folder) for the same character</p>
+
+                        <div class="batch-layout">
+                            <!-- LEFT -->
+                            <div>
+                                <input type="file"
+                                       id="batchFileInput"
+                                       multiple
+                                       accept="image/*"
+                                       webkitdirectory
+                                       directory
+                                       style="display:none;"
+                                       aria-label="Batch Training Images">
+
+                                <button class="file-upload-btn"
+                                        onclick="document.getElementById('batchFileInput').click()">
+                                    📤 Choose Folder / Multiple Images
+                                </button>
+
+                                <div id="batchFileList" class="file-list"></div>
+                            </div>
+
+                            <!-- RIGHT -->
+                            <div>
+                                <label for="batchCharInput"
+                                       style="font-size:0.8em;color:#ffc107;font-weight:700;display:block;margin-bottom:6px;">
+                                    Enter Kannada Letter
+                                </label>
+
+                                <input type="text"
+                                       id="batchCharInput"
+                                       class="batch-char-input"
+                                       placeholder="Type letter (ex: ಅ)"
+                                       maxlength="3"
+                                       aria-label="Batch Character">
+
+                                <small style="display:block;color:#daa520;font-size:0.75em;margin-bottom:10px;">
+                                    Tip: You can also select letter from below grids.
+                                </small>
+
+                                <button class="batch-train-btn" id="batchTrainBtn" onclick="batchTrain()" disabled>
+                                    🎯 Train All Images
+                                </button>
+
+                                <div id="batchProgress" class="progress-container">
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" id="progressFill" style="width: 0%;">0%</div>
+                                    </div>
+                                    <div class="progress-text" id="progressText">Ready to train</div>
+                                </div>
+
+                                <!-- Batch selection tabs -->
+                                <div style="margin-top:14px;">
+                                    <div class="category-label" style="border:none;margin:12px 0 8px;">
+                                        🔤 Quick Select Letter
+                                    </div>
+
+                                    <div class="section-tabs" style="margin-bottom:12px;">
+                                        <button class="tab-btn active" onclick="switchBatchSelect('vowels', event)">Vowels</button>
+                                        <button class="tab-btn" onclick="switchBatchSelect('cons', event)">Cons</button>
+                                        <button class="tab-btn" onclick="switchBatchSelect('nums', event)">Nums</button>
+                                        <button class="tab-btn" onclick="switchBatchSelect('combo', event)">Combo</button>
+                                    </div>
+
+                                    <!-- Vowels -->
+                                    <div id="batch-select-vowels" class="tab-content active">
+                                        <div class="char-grid" id="batchVowelsGrid"></div>
+                                    </div>
+
+                                    <!-- Consonants -->
+                                    <div id="batch-select-cons" class="tab-content">
+                                        <div class="char-grid" id="batchConsonantsGrid"></div>
+                                    </div>
+
+                                    <!-- Numbers -->
+                                    <div id="batch-select-nums" class="tab-content">
+                                        <div class="char-grid" id="batchNumbersGrid"></div>
+                                    </div>
+
+                                    <!-- Combo -->
+                                    <div id="batch-select-combo" class="tab-content">
+                                        <div class="combination-builder" style="border-color:#ffc107;">
+                                            <h3 style="color:#ffc107;">🔨 Batch Combo Builder</h3>
+                                            <div class="combination-display" id="batchCombinationDisplay">
+                                                <span style="color: #999; font-size: 0.9rem;">Select below</span>
+                                            </div>
+
+                                            <button class="combo-btn use" onclick="useBatchCombination()">✓ Use Combination</button>
+                                            <button class="combo-btn clear" onclick="clearBatchCombination()">✗ Clear</button>
+                                        </div>
+
+                                        <div class="category-label">Consonants</div>
+                                        <div class="char-grid" id="batchComboConsonantsGrid"></div>
+
+                                        <div class="category-label">Vowel Signs</div>
+                                        <div class="char-grid" id="batchVowelSignsGrid"></div>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- HISTORY TAB -->
+                <div id="history-tab" class="tab-content">
+                    <div class="history-section">
+                        <h3>📊 Training History</h3>
+                        <div class="history-list" id="historyList">
+                            <div style="text-align: center; color: #aaa; padding: 20px; font-size: 0.85em;">
+                                No training history yet.<br>Start training to see your progress!
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PERFORMANCE METRICS -->
+            <div class="metrics-card">
+                <div class="metrics-header">
+                    <h2>📊 Performance Metrics</h2>
+                </div>
+
+                <div class="metric-box">
+                    <div class="metric-label">Characters Learned</div>
+                    <div class="metric-value" id="charsLearned">0</div>
+                </div>
+
+                <div class="metric-box">
+                    <div class="metric-label">Total Samples</div>
+                    <div class="metric-value" id="totalSamples">0</div>
+                </div>
+
+                <div class="metric-box">
+                    <div class="metric-label">Vocabulary Size</div>
+                    <div class="metric-value" id="vocabSize">0</div>
+                </div>
+
+                <div class="accuracy-display">
+                    <div class="metric-label">Model Accuracy</div>
+                    <div class="accuracy-value" id="accuracy">--%</div>
+                    <div style="font-size: 0.85em; margin-top: 8px; color: #aaa;">Based on recent predictions</div>
+                </div>
+
+                <div class="loss-display">
+                    <div class="metric-label">Last Training Loss</div>
+                    <div class="loss-value" id="lossValue">--</div>
+                    <div class="loss-trend" id="lossTrend">Last 20 losses: -</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MAIN CARD -->
+        <div class="main-card">
+
+            <!-- Backbone Selector -->
+            <div class="backbone-selector">
+                <h2>🔧 Neural Network Architecture</h2>
+                <div class="backbone-buttons">
+                    <button class="backbone-btn active" data-backbone="resnet">ResNet50</button>
+                    <button class="backbone-btn" data-backbone="swin">Swin Transformer</button>
+                </div>
+                <div class="backbone-status">
+                    <span id="backboneStatus">Current: ResNet50</span>
+                </div>
+            </div>
+
+            <!-- ✅ EPOCH CONTROL -->
+            <div class="epoch-control">
+                <h3>⚙️ Training Epochs Control</h3>
+                <div class="epoch-slider-container">
+                    <span style="color: #aaa; font-size: 0.85em;">1</span>
+                    <input type="range" id="epochSlider" class="epoch-slider"
+                           min="1" max="50" value="5" step="1" aria-label="Epoch Slider">
+                    <span style="color: #aaa; font-size: 0.85em;">50</span>
+                    <div class="epoch-display" id="epochDisplay">5</div>
+                </div>
+                <div class="epoch-info">
+                    More epochs = Better learning but slower training
+                </div>
+            </div>
+
+            <!-- Mode Selector -->
+            <div class="mode-selector">
+                <button class="mode-btn active" onclick="switchMode('draw', event)">✏️ Draw Mode</button>
+                <button class="mode-btn" onclick="switchMode('upload', event)">📤 Upload Mode</button>
+            </div>
+
+            <!-- Canvas Area -->
+            <div class="canvas-container" id="canvasArea">
+                <canvas id="canvas" width="500" height="500"></canvas>
+                <div class="paste-hint">💡 Press Ctrl+V to paste images</div>
+            </div>
+
+            <!-- Upload Area -->
+            <div class="upload-area" id="uploadArea">
+                <div class="upload-box" id="uploadBox">
+                    <div class="upload-icon">📄</div>
+                    <h3>Upload Kannada Manuscript</h3>
+                    <p>Click to browse, drag & drop, or paste (Ctrl+V)</p>
+                    <p style="font-size: 0.9em; margin-top: 10px;">Supports: PNG, JPG, JPEG</p>
+                </div>
+
+                <!-- ✅ Uploaded Preview -->
+                <div id="uploadPreviewWrapper" style="display:none; margin-top:20px;">
+                    <div style="text-align:center; color:#aaa; font-weight:700; margin-bottom:10px;">
+                        ✅ Uploaded Image Preview
+                    </div>
+
+                    <div style="
+                        border: 2px solid #667eea;
+                        border-radius: 15px;
+                        padding: 12px;
+                        background: rgba(0,0,0,0.25);
+                        display:flex;
+                        justify-content:center;
+                        align-items:center;
+                        overflow:hidden;
+                    ">
+                        <img id="uploadedPreviewImg"
+                             src=""
+                             alt="Uploaded Preview"
+                             style="
+                                max-width: 100%;
+                                max-height: 420px;
+                                border-radius: 12px;
+                                object-fit: contain;
+                             ">
+                    </div>
+                </div>
+
+                <input type="file" id="fileInput" accept="image/*" style="display: none;"
+                       aria-label="Upload Kannada Image">
+            </div>
+
+            <!-- Controls -->
+            <div class="controls">
+                <div class="control-group">
+                    <label for="charInput">Character:</label>
+                    <input type="text" id="charInput" maxlength="3" placeholder="ಅ" aria-label="Character Input">
+                </div>
+
+                <div class="control-group">
+                    <label for="preprocessMethod">Preprocessing:</label>
+                    <select id="preprocessMethod" aria-label="Preprocess Method">
+                        <option value="snip_upscale_4x">Super-Resolution 4x ⭐</option>
+                        <option value="snip_upscale_6x">Super-Resolution 6x</option>
+                        <option value="snip_upscale_8x">Super-Resolution 8x</option>
+                        <option value="manuscript_best">Manuscript Best</option>
+                        <option value="manuscript_enhanced">Manuscript Enhanced</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Buttons -->
+            <div class="button-group">
+                <button class="train-btn" onclick="train()">🎯 Train</button>
+                <button class="predict-btn" onclick="predict()">🔮 Predict</button>
+                <button class="clear-btn" onclick="clearInput()">🗑️ Clear</button>
+                <button class="save-btn" onclick="saveModel()">💾 Save Model</button>
+            </div>
+
+            <div class="results" id="results"></div>
+        </div>
+    </div>
+</div>
+
+<div class="notification" id="notification"></div>
+
+<script>
+/* =========================
+   ✅ CHARACTER ARRAYS
+========================= */
+const kannadaVowels = ['ಅ','ಆ','ಇ','ಈ','ಉ','ಊ','ಋ','ಎ','ಏ','ಐ','ಒ','ಓ','ಔ'];
+const kannadaConsonants = ['ಕ','ಖ','ಗ','ಘ','ಙ','ಚ','ಛ','ಜ','ಝ','ಞ','ಟ','ಠ','ಡ','ಢ','ಣ','ತ','ಥ','ದ','ಧ','ನ','ಪ','ಫ','ಬ','ಭ','ಮ','ಯ','ರ','ಲ','ವ','ಶ','ಷ','ಸ','ಹ','ಳ','ೞ','ಱ'];
+const kannadaNumbers = ['೦','೧','೨','೩','೪','೫','೬','೭','೮','೯'];
+const kannadaVowelSigns = ['ಾ','ಿ','ೀ','ು','ೂ','ೃ','ೆ','ೇ','ೈ','ೊ','ೋ','ೌ','ಂ'];
+
+// ✅ Hale Vowels (for Hale tab)
+const haleVowels = ['ಅ', 'ಆ', 'ಇ', 'ಈ', 'ಉ', 'ಊ', 'ಋ', 'ೠ', 'ಌ', 'ೡ', 'ಎ', 'ಏ', 'ಐ', 'ಒ', 'ಓ', 'ಔ'];
+
+// ✅ Hale consonants (for Hale tab)
+const haleConsonants = [
+    'ಕ','ಖ','ಗ','ಘ','ಙ',
+    'ಚ','ಛ','ಜ','ಝ','ಞ',
+    'ಟ','ಠ','ಡ','ಢ','ಣ',
+    'ತ','ಥ','ದ','ಧ','ನ',
+    'ಪ','ಫ','ಬ','ಭ','ಮ',
+    'ಯ','ರ','ಱ','ಲ','ಳ','ೞ','ವ',
+    'ಶ','ಷ','ಸ','ಹ'
+];
+
+// ✅ Hale vowel signs / matras (for Hale tab combos)
+const haleVowelSigns = ['ಾ','ಿ','ೀ','ು','ೂ','ೃ','ೄ','ೆ','ೇ','ೈ','ೊ','ೋ','ೌ','ಂ'];
+
+let currentBackbone = 'resnet';
+let currentMode = 'draw';
+let currentCombination = [];
+let selectedFiles = [];
+let isDrawing = false;
+let batchCombination = [];
+let currentEpochs = 5;
+
+/* =========================
+   ✅ Generate consonant+matra combos
+========================= */
+function generateCVCombos(consonants, vowelSigns){
+    const combos = [];
+    consonants.forEach(c => {
+        vowelSigns.forEach(vs => {
+            combos.push(c + vs);
+        });
+    });
+    return combos;
+}
+
+/* =========================
+   CANVAS INIT
+========================= */
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+
+ctx.fillStyle = 'white';
+ctx.fillRect(0, 0, canvas.width, canvas.height);
+ctx.strokeStyle = 'black';
+ctx.lineWidth = 10;
+ctx.lineCap = 'round';
+
+// ✅ epoch slider handler
+document.getElementById('epochSlider').addEventListener('input', function(e) {
+    currentEpochs = parseInt(e.target.value);
+    document.getElementById('epochDisplay').textContent = currentEpochs;
+});
+
+/* =========================
+   HELPERS
+========================= */
+function getCanvasImageBase64() {
+    return canvas.toDataURL('image/png');
+}
+
+function showNotification(message) {
+    const notification = document.getElementById('notification');
+    notification.textContent = message;
+    notification.classList.add('show');
+    setTimeout(() => notification.classList.remove('show'), 2500);
+}
+
+function clearInput() {
+    ctx.fillStyle = "white";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    document.getElementById("results").classList.remove("show");
+
+    // ✅ clear upload preview too
+    const previewWrapper = document.getElementById("uploadPreviewWrapper");
+    const previewImg = document.getElementById("uploadedPreviewImg");
+    if(previewWrapper && previewImg){
+        previewWrapper.style.display = "none";
+        previewImg.src = "";
+    }
+}
+
+/* =========================
+   GRID POPULATE
+========================= */
+function populateGrid(gridId, chars, isCombo = false, isBatch = false) {
+    const grid = document.getElementById(gridId);
+    if (!grid) return;
+
+    grid.innerHTML = chars.map(char => `
+        <div class="char-item"
+            onclick="${
+                isBatch
+                    ? (isCombo ? `addToBatchCombination('${char}')` : `selectBatchCharacter('${char}')`)
+                    : (isCombo ? `addToCombination('${char}')` : `selectCharacter('${char}')`)
+            }">
+            ${char}
+        </div>
+    `).join('');
+}
+
+/* =========================
+   MAIN TAB SWITCH
+========================= */
+function switchTab(tab, ev) {
+    document.querySelectorAll('.main-tab-btn').forEach(btn => btn.classList.remove('active'));
+    document.querySelectorAll('#basic-tab, #combo-tab, #batch-tab, #history-tab, #halegannada-tab')
+        .forEach(content => content.classList.remove('active'));
+
+    ev.target.classList.add('active');
+    document.getElementById(`${tab}-tab`).classList.add('active');
+
+    if (tab === 'history') refreshHistory();
+}
+
+/* =========================
+   BASIC SELECT
+========================= */
+function selectCharacter(char) {
+    document.getElementById('charInput').value = char;
+    showNotification("Selected: " + char);
+}
+
+/* =========================
+   COMBO BUILDER
+========================= */
+function addToCombination(char) {
+    currentCombination.push(char);
+    updateCombinationDisplay();
+}
+function updateCombinationDisplay() {
+    const display = document.getElementById('combinationDisplay');
+    if (currentCombination.length === 0) {
+        display.innerHTML = '<span style="color:#999;font-size:0.9rem;">Select characters below</span>';
+    } else display.textContent = currentCombination.join('');
+}
+function clearCombination() {
+    currentCombination = [];
+    updateCombinationDisplay();
+}
+function useCombination() {
+    if (currentCombination.length === 0) return showNotification("⚠️ No combination");
+    const combined = currentCombination.join('');
+    document.getElementById("charInput").value = combined;
+    showNotification("✓ Using: " + combined);
+}
+
+/* =========================
+   BATCH QUICK SELECT
+========================= */
+function switchBatchSelect(tab, ev) {
+    const allTabs = ['vowels','cons','nums','combo'];
+
+    ev.target.parentElement.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    ev.target.classList.add('active');
+
+    allTabs.forEach(t => document.getElementById(`batch-select-${t}`).classList.remove('active'));
+    document.getElementById(`batch-select-${tab}`).classList.add('active');
+}
+
+function selectBatchCharacter(char) {
+    document.getElementById("batchCharInput").value = char;
+    showNotification("Batch selected: " + char);
+}
+
+/* =========================
+   BATCH COMBO BUILDER
+========================= */
+function addToBatchCombination(char) {
+    batchCombination.push(char);
+    updateBatchCombinationDisplay();
+}
+function updateBatchCombinationDisplay() {
+    const display = document.getElementById("batchCombinationDisplay");
+    if (!display) return;
+    if (batchCombination.length === 0) {
+        display.innerHTML = '<span style="color:#999;font-size:0.9rem;">Select below</span>';
+    } else display.textContent = batchCombination.join('');
+}
+function clearBatchCombination() {
+    batchCombination = [];
+    updateBatchCombinationDisplay();
+}
+function useBatchCombination() {
+    if (batchCombination.length === 0) return showNotification("⚠️ No batch combo");
+    const combined = batchCombination.join('');
+    document.getElementById("batchCharInput").value = combined;
+    showNotification("Batch combo used: " + combined);
+}
+
+/* =========================
+   FILE INPUT (BATCH)
+========================= */
+document.getElementById('batchFileInput').addEventListener('change', function(e) {
+    selectedFiles = Array.from(e.target.files).filter(f => f.type.startsWith("image/"));
+    const fileList = document.getElementById('batchFileList');
+    const trainBtn = document.getElementById('batchTrainBtn');
+
+    if (selectedFiles.length > 0) {
+        fileList.classList.add('show');
+        fileList.innerHTML = selectedFiles.map((file, i) =>
+            `<div class="file-item">${i+1}. ${file.webkitRelativePath || file.name}</div>`
+        ).join('');
+        trainBtn.disabled = false;
+        showNotification(`✓ ${selectedFiles.length} images selected`);
+    } else {
+        fileList.classList.remove('show');
+        trainBtn.disabled = true;
+    }
+});
+
+function readFileAsDataURL(file) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => resolve(e.target.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+    });
+}
+
+/* =========================
+   MODE SWITCH
+========================= */
+function switchMode(mode, ev) {
+    currentMode = mode;
+    document.querySelectorAll(".mode-btn").forEach(btn => btn.classList.remove("active"));
+    ev.target.classList.add("active");
+
+    if (mode === "draw") {
+        document.getElementById("canvasArea").style.display = "block";
+        document.getElementById("uploadArea").classList.remove("active");
+    } else {
+        document.getElementById("canvasArea").style.display = "none";
+        document.getElementById("uploadArea").classList.add("active");
+    }
+}
+
+/* =========================
+   UPLOAD -> PREVIEW + CANVAS ✅ UPDATED
+========================= */
+document.getElementById("uploadBox").addEventListener("click", () => {
+    document.getElementById("fileInput").click();
+});
+
+document.getElementById("fileInput").addEventListener("change", function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+
+    reader.onload = (event) => {
+        const imgData = event.target.result;
+
+        // ✅ Show preview in Upload Mode itself
+        const previewWrapper = document.getElementById("uploadPreviewWrapper");
+        const previewImg = document.getElementById("uploadedPreviewImg");
+        previewImg.src = imgData;
+        previewWrapper.style.display = "block";
+
+        // ✅ Also draw to canvas for training/predict
+        const img = new Image();
+        img.onload = () => {
+            ctx.fillStyle = "white";
+            ctx.fillRect(0,0,canvas.width,canvas.height);
+
+            const scale = Math.min(canvas.width/img.width, canvas.height/img.height);
+            const x = (canvas.width - img.width*scale)/2;
+            const y = (canvas.height - img.height*scale)/2;
+
+            ctx.drawImage(img, x, y, img.width*scale, img.height*scale);
+            showNotification("✅ Image uploaded & preview shown!");
+        };
+        img.src = imgData;
+    };
+
+    reader.readAsDataURL(file);
+});
+
+/* =========================
+   PASTE IMAGE CTRL+V ✅ UPDATED
+========================= */
+document.addEventListener("paste", function(e){
+    const items = e.clipboardData?.items;
+    if (!items) return;
+
+    for (let item of items) {
+        if (item.type.indexOf("image") !== -1) {
+            e.preventDefault();
+            const blob = item.getAsFile();
+            const reader = new FileReader();
+
+            reader.onload = (event) => {
+                const imgData = event.target.result;
+
+                // ✅ show preview in upload mode too
+                const previewWrapper = document.getElementById("uploadPreviewWrapper");
+                const previewImg = document.getElementById("uploadedPreviewImg");
+                previewImg.src = imgData;
+                previewWrapper.style.display = "block";
+
+                const img = new Image();
+                img.onload = () => {
+                    ctx.fillStyle = "white";
+                    ctx.fillRect(0,0,canvas.width,canvas.height);
+
+                    const scale = Math.min(canvas.width/img.width, canvas.height/img.height);
+                    const x = (canvas.width - img.width*scale)/2;
+                    const y = (canvas.height - img.height*scale)/2;
+
+                    ctx.drawImage(img, x, y, img.width*scale, img.height*scale);
+                    showNotification("✅ Pasted image + preview shown!");
+                };
+                img.src = imgData;
+            };
+
+            reader.readAsDataURL(blob);
+            break;
+        }
+    }
+});
+
+/* =========================
+   DRAWING
+========================= */
+canvas.addEventListener("mousedown", startDrawing);
+canvas.addEventListener("mousemove", draw);
+canvas.addEventListener("mouseup", stopDrawing);
+canvas.addEventListener("mouseout", stopDrawing);
+
+function startDrawing(e){
+    isDrawing = true;
+    const rect = canvas.getBoundingClientRect();
+    ctx.beginPath();
+    ctx.moveTo(e.clientX-rect.left, e.clientY-rect.top);
+}
+function draw(e){
+    if(!isDrawing) return;
+    const rect = canvas.getBoundingClientRect();
+    ctx.lineTo(e.clientX-rect.left, e.clientY-rect.top);
+    ctx.stroke();
+}
+function stopDrawing(){ isDrawing = false; }
+
+/* =========================
+   BACKBONE SWITCH
+========================= */
+document.querySelectorAll(".backbone-btn").forEach(btn => {
+    btn.addEventListener("click", async function(){
+        currentBackbone = this.dataset.backbone;
+
+        document.querySelectorAll(".backbone-btn").forEach(b=>b.classList.remove("active"));
+        this.classList.add("active");
+
+        const targetName = currentBackbone === "swin" ? "Swin Transformer" : "ResNet50";
+        document.getElementById("backboneStatus").textContent = "Current: " + targetName;
+        showNotification("🔁 Switching to " + targetName);
+
+        try{
+            const res = await fetch("/switch_backbone", {
+                method:"POST",
+                headers:{ "Content-Type":"application/json" },
+                body: JSON.stringify({ backbone: currentBackbone })
+            });
+            const data = await res.json();
+            if(!res.ok || data.error){
+                showNotification("❌ Switch failed");
+                return;
+            }
+            showNotification("✅ Switched to " + targetName);
+            refreshStats();
+            refreshHistory();
+        }catch(err){
+            showNotification("❌ Switch error");
+        }
+    });
+});
+
+/* =========================
+   BACKEND CALLS
+========================= */
+async function refreshStats(){
+    try{
+        const res = await fetch("/stats");
+        const data = await res.json();
+        if(!res.ok) return;
+
+        document.getElementById("charsLearned").textContent = data.chars_learned ?? 0;
+        document.getElementById("totalSamples").textContent = data.total_samples ?? 0;
+        document.getElementById("vocabSize").textContent = data.vocab_size ?? 0;
+        document.getElementById("accuracy").textContent = (data.accuracy ?? 0).toFixed(2) + "%";
+
+        if(data.loss_history && data.loss_history.length>0){
+            const lastLoss = data.loss_history[data.loss_history.length-1];
+            document.getElementById("lossValue").textContent = Number(lastLoss).toFixed(6);
+            document.getElementById("lossTrend").textContent =
+                "Last 20 losses: " + data.loss_history.slice(-20).map(x => Number(x).toFixed(4)).join(", ");
+        }
+    }catch(e){}
+}
+
+async function refreshHistory(){
+    const historyList = document.getElementById("historyList");
+    try{
+        const res = await fetch("/history");
+        const data = await res.json();
+        const history = data.history || [];
+
+        if(history.length === 0){
+            historyList.innerHTML = `
+                <div style="text-align:center;color:#aaa;padding:20px;font-size:0.85em;">
+                    No training history yet.<br>Start training to see your progress!
+                </div>`;
+            return;
+        }
+
+        historyList.innerHTML = history.slice().reverse().map(item => `
+            <div class="history-item">
+                <div class="history-char">${item.char}</div>
+                <div class="history-details">
+                    <span>Method: ${item.preprocess_method || '-'}</span>
+                    <span>Backbone: ${(item.backbone || '-').toUpperCase()}</span>
+                </div>
+                <div class="history-details">
+                    <span>Loss: <span class="history-loss">${(item.loss ?? 0).toFixed(6)}</span></span>
+                    <span>Epochs: ${(item.epochs ?? '-') }</span>
+                </div>
+            </div>
+        `).join("");
+
+    }catch(e){
+        historyList.innerHTML = `<div style="color:#f44336;padding:12px;">Error loading history</div>`;
+    }
+}
+
+/* =========================
+   TRAIN (epochs sending)
+========================= */
+async function train(){
+    const char = document.getElementById("charInput").value.trim();
+    if(!char) return showNotification("⚠️ Enter character");
+
+    const method = document.getElementById("preprocessMethod").value;
+    const imageData = getCanvasImageBase64();
+
+    showNotification(`⏳ Training with ${currentEpochs} epochs...`);
+
+    const res = await fetch("/train",{
+        method:"POST",
+        headers:{ "Content-Type":"application/json" },
+        body: JSON.stringify({
+            char: char,
+            image: imageData,
+            preprocess_method: method,
+            epochs: currentEpochs
+        })
+    });
+
+    const data = await res.json();
+    if(!res.ok || data.error){
+        showNotification("❌ Training failed");
+        console.log(data);
+        return;
+    }
+
+    document.getElementById("lossValue").textContent = (data.loss ?? 0).toFixed(6);
+    document.getElementById("lossTrend").textContent =
+        "Last 20 losses: " + (data.all_losses || []).slice(-20).map(x => Number(x).toFixed(4)).join(", ");
+
+    document.getElementById("results").innerHTML = `
+        <div style="text-align:center;">
+            <div style="font-size:2em;color:#4CAF50;">✔</div>
+            <div style="font-size:1.2em;margin:10px 0;">Training Success</div>
+            <div>Char: <b>${char}</b></div>
+            <div>Loss: <b>${(data.loss ?? 0).toFixed(6)}</b></div>
+            <div>Epochs: <b>${data.epochs_used || currentEpochs}</b></div>
+            <div>Backbone: <b>${(data.backbone || '').toUpperCase()}</b></div>
+        </div>
+    `;
+    document.getElementById("results").classList.add("show");
+
+    refreshStats();
+    refreshHistory();
+}
+
+/* =========================
+   PREDICT (Top3 + bar)
+========================= */
+async function predict(){
+    const method = document.getElementById("preprocessMethod").value;
+    const imageData = getCanvasImageBase64();
+
+    showNotification("🔮 Predicting...");
+
+    const res = await fetch("/predict",{
+        method:"POST",
+        headers:{ "Content-Type":"application/json" },
+        body: JSON.stringify({
+            image: imageData,
+            preprocess_method: method
+        })
+    });
+
+    const data = await res.json();
+    if(!res.ok || data.error){
+        showNotification("❌ Prediction failed");
+        console.log(data);
+        return;
+    }
+
+    const pred = data.prediction || "?";
+    const confPct = ((data.confidence || 0) * 100).toFixed(2);
+
+    const top3 = data.top_3 || [];
+    let top3HTML = '';
+    if(top3.length > 0){
+        top3HTML = `
+            <div class="top3-list">
+                <div style="font-weight:700;color:#aaa;margin-bottom:8px;text-align:center;">
+                    Top-3 Predictions
+                </div>
+                ${top3.map((x,i)=>`
+                    <div class="top3-item">
+                        <div style="display:flex;gap:10px;align-items:center;">
+                            <span style="color:#aaa;font-weight:700;">#${i+1}</span>
+                            <span class="top3-char">${x.char}</span>
+                        </div>
+                        <span class="top3-conf">${Number(x.confidence).toFixed(2)}%</span>
+                    </div>
+                `).join('')}
+            </div>
+        `;
+    }
+
+    document.getElementById("results").innerHTML = `
+        <div class="prediction-card">
+            <div class="predicted-char">${pred}</div>
+
+            <div style="font-size:1.05em;color:#ddd;">
+                Confidence: <b style="color:#ffc107;">${confPct}%</b>
+            </div>
+
+            <div class="confidence-bar">
+                <div class="confidence-fill" id="confidenceFill"></div>
+            </div>
+
+            <div style="color:#aaa;margin-top:4px;font-size:0.85em;">
+                Backbone: <b>${(data.backbone || '').toUpperCase()}</b>
+            </div>
+
+            ${top3HTML}
+        </div>
+    `;
+
+    document.getElementById("results").classList.add("show");
+
+    setTimeout(()=>{
+        const fill = document.getElementById("confidenceFill");
+        if(fill) fill.style.width = confPct + "%";
+    }, 50);
+
+    refreshStats();
+}
+
+/* =========================
+   BATCH TRAIN (epochs too)
+========================= */
+async function batchTrain(){
+    const char = document.getElementById("batchCharInput").value.trim();
+    if(!char) return showNotification("⚠️ Enter batch character");
+    if(selectedFiles.length === 0) return showNotification("⚠️ Select batch images first");
+
+    const method = document.getElementById("preprocessMethod").value;
+
+    const progress = document.getElementById("batchProgress");
+    const progressFill = document.getElementById("progressFill");
+    const progressText = document.getElementById("progressText");
+    const trainBtn = document.getElementById("batchTrainBtn");
+
+    progress.classList.add("show");
+    trainBtn.disabled = true;
+
+    for(let i=0;i<selectedFiles.length;i++){
+        const file = selectedFiles[i];
+        const imageData = await readFileAsDataURL(file);
+
+        const percent = Math.round(((i+1)/selectedFiles.length)*100);
+        progressFill.style.width = percent + "%";
+        progressFill.textContent = percent + "%";
+        progressText.textContent = `Training ${i+1} of ${selectedFiles.length}`;
+
+        const res = await fetch("/train",{
+            method:"POST",
+            headers:{ "Content-Type":"application/json" },
+            body: JSON.stringify({
+                char: char,
+                image: imageData,
+                preprocess_method: method,
+                epochs: currentEpochs
+            })
+        });
+
+        const data = await res.json();
+        if(res.ok && !data.error){
+            document.getElementById("lossValue").textContent = (data.loss ?? 0).toFixed(6);
+        }
+    }
+
+    progressText.textContent = `✅ Done! Trained ${selectedFiles.length} samples`;
+    showNotification("✅ Batch training complete");
+
+    refreshStats();
+    refreshHistory();
+
+    setTimeout(()=>{
+        progress.classList.remove("show");
+        trainBtn.disabled = false;
+        selectedFiles = [];
+        document.getElementById("batchFileList").classList.remove("show");
+        document.getElementById("batchFileInput").value = "";
+    }, 2500);
+}
+
+async function saveModel(){
+    try{
+        const res = await fetch("/save",{method:"POST"});
+        const data = await res.json();
+        if(!res.ok || data.error) return showNotification("❌ Save failed");
+        showNotification("💾 Saved!");
+    }catch(e){
+        showNotification("❌ Save error");
+    }
+}
+
+/* =========================
+   THEME
+========================= */
+function toggleTheme(){
+    document.body.style.background =
+        document.body.style.background === "rgb(26, 26, 46)" ? "#f5f5f5" : "#1a1a2e";
+}
+
+/* =========================
+   ✅ KEYBOARD SHORTCUTS
+   Ctrl + Enter = Train
+   Ctrl + P     = Predict
+   Ctrl + K     = Clear
+========================= */
+document.addEventListener("keydown", function(e){
+    const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
+    const ctrlKey = isMac ? e.metaKey : e.ctrlKey;
+
+    if(!ctrlKey) return;
+
+    if(e.key === "Enter"){
+        e.preventDefault();
+        train();
+    }
+
+    if(e.key.toLowerCase() === "p"){
+        e.preventDefault();
+        predict();
+    }
+
+    if(e.key.toLowerCase() === "k"){
+        e.preventDefault();
+        clearInput();
+        showNotification("🗑️ Cleared");
+    }
+});
+
+/* =========================
+   INIT
+========================= */
+document.addEventListener('DOMContentLoaded', function() {
+
+    populateGrid('vowelsGrid', kannadaVowels);
+    populateGrid('consonantsGrid', kannadaConsonants);
+    populateGrid('numbersGrid', kannadaNumbers);
+
+    // ✅ Hale tab: vowels + consonants + CV combos
+    populateGrid('haleVowelsGrid', haleVowels);
+    populateGrid('haleConsonantsGrid', haleConsonants);
+
+    const haleCVCombos = generateCVCombos(haleConsonants, haleVowelSigns);
+    populateGrid('haleCombosGrid', haleCVCombos);
+
+    populateGrid('comboConsonantsGrid', kannadaConsonants, true);
+    populateGrid('vowelSignsGrid', kannadaVowelSigns, true);
+
+    populateGrid('batchVowelsGrid', kannadaVowels, false, true);
+    populateGrid('batchConsonantsGrid', kannadaConsonants, false, true);
+    populateGrid('batchNumbersGrid', kannadaNumbers, false, true);
+
+    populateGrid('batchComboConsonantsGrid', kannadaConsonants, true, true);
+    populateGrid('batchVowelSignsGrid', kannadaVowelSigns, true, true);
+
+    refreshStats();
+    refreshHistory();
+    setInterval(refreshStats, 2000);
+
+    document.getElementById('epochDisplay').textContent = currentEpochs;
+});
+</script>
+</body>
+</html>
