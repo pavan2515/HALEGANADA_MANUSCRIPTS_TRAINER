@@ -29,11 +29,6 @@ kannada-ocr-enhanced/
 ├── templates/
 │   └── index.html     (your full HTML code)
 │
-├── static/
-│   ├── css/           (optional if separated)
-│   ├── js/            (optional if separated)
-│   └── assets/        (images/icons if any)
-│
 ├── models/
 │   ├── resnet_model.pth        (saved weights)
 │   ├── swin_model.pth          (saved weights)
