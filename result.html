@@ -6,6 +6,7 @@
     <title>Kannada OCR - Enhanced</title>
 
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Kannada&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Grantha&display=swap" rel="stylesheet">
 
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -132,7 +133,7 @@
             background: #0f3460;
             border: 2px solid #2d4059;
             font-size: 1.2rem;
-            font-family: 'Noto Sans Kannada', sans-serif;
+            font-family: 'Noto Sans Grantha', 'Noto Sans Kannada', sans-serif;
             color: #eee;
             cursor: pointer;
             transition: all 0.3s;
@@ -902,6 +903,67 @@
             .left-column { grid-template-columns: 1fr; }
             .section-tabs { grid-template-columns: repeat(3, 1fr); }
         }
+        /* All Characters Section */
+        .all-chars-section {
+            background: linear-gradient(135deg, #1e3a5f 0%, #2a4365 100%);
+            border: 2px solid #64b5f6;
+            padding: 20px;
+            border-radius: 12px;
+            max-height: 550px;
+            overflow-y: auto;
+        }
+
+        .all-chars-section::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .all-chars-section::-webkit-scrollbar-track {
+            background: #0f3460;
+            border-radius: 4px;
+        }
+
+        .all-chars-section::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 4px;
+        }
+
+        .all-chars-section::-webkit-scrollbar-thumb:hover {
+            background: #764ba2;
+        }
+
+        /* ✅✅ SCRIPT TAB BUTTONS (Main Kannada/Grantha selector) ✅✅ */
+        .script-tab-btn {
+            padding: 12px 35px;
+            font-size: 1em;
+            font-weight: 700;
+            border: 3px solid white;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            letter-spacing: 1px;
+        }
+
+        .script-tab-btn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateY(-2px);
+        }
+
+        .script-tab-btn.active {
+            background: white;
+            color: #667eea;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        /* Script Panel Container */
+        .script-panel {
+            display: none;
+        }
+
+        .script-panel.active {
+            display: block;
+        }
     </style>
 
 </head>
@@ -917,178 +979,254 @@
         <button class="theme-toggle" onclick="toggleTheme()">🌓</button>
     </div>
 
-    <div class="main-grid">
-        <!-- LEFT COLUMN -->
+        <!-- ✅✅ SCRIPT SELECTOR HEADER ✅✅ -->
+        <div style="text-align: center; margin-bottom: 30px;">
+            <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
+                        padding: 15px 30px; 
+                        border-radius: 15px; 
+                        display: inline-block;">
+                <div style="display: flex; gap: 20px; align-items: center;">
+                    <span style="color: white; font-weight: 700; font-size: 0.9em; letter-spacing: 1px;">
+                        📚 Training Panel
+                    </span>
+                    <div style="display: flex; gap: 10px;">
+                        <button class="script-tab-btn active" onclick="switchScriptTab('kannada', event)">
+                            🇮🇳 Kannada
+                        </button>
+                        <button class="script-tab-btn" onclick="switchScriptTab('grantha', event)">
+                            🕉️ Grantha
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- ✅✅ END SCRIPT SELECTOR ✅✅ -->
+
+        <div class="main-grid">
+<!-- LEFT COLUMN -->
         <div class="left-column">
 
-            <!-- LEFT SIDEBAR -->
-            <div class="left-sidebar">
-                <h3 class="sidebar-title">🔤 Training Panel</h3>
+            <!-- ✅✅ KANNADA SCRIPT PANEL ✅✅ -->
+            <div id="kannada-script-panel" class="script-panel active">
+                <!-- LEFT SIDEBAR with Character Display -->
+                <div class="left-sidebar">
+            <h3 class="sidebar-title">📚 Training Panel</h3>
 
-                <!-- ✅ 5 Tabs -->
-                <div class="section-tabs">
-                    <button class="tab-btn main-tab-btn active" onclick="switchTab('basic', event)">Basic</button>
-                    <button class="tab-btn main-tab-btn" onclick="switchTab('halegannada', event)">Hale</button>
-                    <button class="tab-btn main-tab-btn" onclick="switchTab('combo', event)">Combo</button>
-                    <button class="tab-btn main-tab-btn" onclick="switchTab('batch', event)">Batch</button>
-                    <button class="tab-btn main-tab-btn" onclick="switchTab('history', event)">History</button>
+            <!-- ✅ Tab Switcher: Training Modes + Character Browser -->
+            <div class="section-tabs">
+                <button class="tab-btn main-tab-btn active" onclick="switchTab('basic', event)">Basic</button>
+                <button class="tab-btn main-tab-btn" onclick="switchTab('halegannada', event)">Hale</button>
+                <button class="tab-btn main-tab-btn" onclick="switchTab('combo', event)">Combo</button>
+                <button class="tab-btn main-tab-btn" onclick="switchTab('batch', event)">Batch</button>
+                <button class="tab-btn main-tab-btn" onclick="switchTab('allchars', event)">All Chars</button>
+            </div>
+
+            <!-- BASIC TAB -->
+            <div id="basic-tab" class="tab-content active">
+                <div class="category-label">Vowels</div>
+                <div class="char-grid" id="vowelsGrid"></div>
+
+                <div class="category-label">Consonants</div>
+                <div class="char-grid" id="consonantsGrid"></div>
+
+                <div class="category-label">Numbers</div>
+                <div class="char-grid" id="numbersGrid"></div>
+            </div>
+
+            <!-- ✅ HALEGANNADA TAB -->
+            <div id="halegannada-tab" class="tab-content">
+                <div class="category-label">Hale Vowels (ಹಳೆಗನ್ನಡ ಸ್ವರಗಳು)</div>
+                <div class="char-grid" id="haleVowelsGrid"></div>
+
+                <div class="category-label">Hale Consonants (ಹಳೆಗನ್ನಡ ವ್ಯಂಜನಗಳು)</div>
+                <div class="char-grid" id="haleConsonantsGrid"></div>
+
+                <div class="category-label">Hale Consonant + Matra Combos (CV)</div>
+                <div class="char-grid" id="haleCombosGrid"></div>
+
+                <div style="font-size: 0.75em; color: #888; margin-top: 10px; text-align: center;">
+                    Ancient Kannada script characters + all CV combinations for manuscript OCR
                 </div>
+            </div>
 
-                <!-- BASIC TAB -->
-                <div id="basic-tab" class="tab-content active">
-                    <div class="category-label">Vowels</div>
-                    <div class="char-grid" id="vowelsGrid"></div>
-
-                    <div class="category-label">Consonants</div>
-                    <div class="char-grid" id="consonantsGrid"></div>
-
-                    <div class="category-label">Numbers</div>
-                    <div class="char-grid" id="numbersGrid"></div>
-                </div>
-
-                <!-- ✅ HALEGANNADA TAB (UPDATED FULL) -->
-                <div id="halegannada-tab" class="tab-content">
-                    <div class="category-label">Hale Vowels (ಹಳೆಗನ್ನಡ ಸ್ವರಗಳು)</div>
-                    <div class="char-grid" id="haleVowelsGrid"></div>
-
-                    <div class="category-label">Hale Consonants (ಹಳೆಗನ್ನಡ ವ್ಯಂಜನಗಳು)</div>
-                    <div class="char-grid" id="haleConsonantsGrid"></div>
-
-                    <div class="category-label">Hale Consonant + Matra Combos (CV)</div>
-                    <div class="char-grid" id="haleCombosGrid"></div>
-
-                    <div style="font-size: 0.75em; color: #888; margin-top: 10px; text-align: center;">
-                        Ancient Kannada script characters + all CV combinations for manuscript OCR
+            <!-- COMBO TAB -->
+            <div id="combo-tab" class="tab-content">
+                <div class="combination-builder">
+                    <h3>🔨 Character Combination</h3>
+                    <div class="combination-display" id="combinationDisplay">
+                        <span class="combo-placeholder">Select characters below</span>
                     </div>
+                    <button class="combo-btn use" onclick="useCombination()">✓ Use Combination</button>
+                    <button class="combo-btn clear" onclick="clearCombination()">✗ Clear</button>
                 </div>
 
-                <!-- COMBO TAB -->
-                <div id="combo-tab" class="tab-content">
-                    <div class="combination-builder">
-                        <h3>🔨 Character Combination</h3>
-                        <div class="combination-display" id="combinationDisplay">
-                            <span style="color: #999; font-size: 0.9rem;">Select characters below</span>
+                <div class="category-label">Consonants</div>
+                <div class="char-grid" id="comboConsonantsGrid"></div>
+
+                <div class="category-label">Vowel Signs</div>
+                <div class="char-grid" id="vowelSignsGrid"></div>
+            </div>
+
+            <!-- BATCH TAB -->
+            <div id="batch-tab" class="tab-content">
+                <div class="batch-section">
+                    <h3>📁 Batch Training</h3>
+                    <p>Upload multiple images (or folder) for the same character</p>
+
+                    <div class="batch-layout">
+                        <!-- LEFT -->
+                        <div>
+                            <input type="file"
+                                id="batchFileInput"
+                                multiple
+                                accept="image/*"
+                                webkitdirectory
+                                directory
+                                style="display:none;"
+                                aria-label="Batch Training Images">
+
+                            <button class="file-upload-btn"
+                                    onclick="document.getElementById('batchFileInput').click()">
+                                📤 Choose Folder / Multiple Images
+                            </button>
+
+                            <div id="batchFileList" class="file-list"></div>
                         </div>
-                        <button class="combo-btn use" onclick="useCombination()">✓ Use Combination</button>
-                        <button class="combo-btn clear" onclick="clearCombination()">✗ Clear</button>
-                    </div>
 
-                    <div class="category-label">Consonants</div>
-                    <div class="char-grid" id="comboConsonantsGrid"></div>
+                        <!-- RIGHT -->
+                        <div>
+                            <label for="batchCharInput" class="batch-combo-label">
+                                Enter Kannada Letter
+                            </label>
 
-                    <div class="category-label">Vowel Signs</div>
-                    <div class="char-grid" id="vowelSignsGrid"></div>
-                </div>
+                            <input type="text"
+                                id="batchCharInput"
+                                class="batch-char-input"
+                                placeholder="Type letter (ex: ಅ)"
+                                maxlength="3"
+                                aria-label="Batch Character">
 
-                <!-- BATCH TAB -->
-                <div id="batch-tab" class="tab-content">
-                    <div class="batch-section">
-                        <h3>📁 Batch Training</h3>
-                        <p>Upload multiple images (or folder) for the same character</p>
+                            <small class="batch-tip-text">
+                                Tip: You can also select letter from below grids.
+                            </small>
 
-                        <div class="batch-layout">
-                            <!-- LEFT -->
-                            <div>
-                                <input type="file"
-                                       id="batchFileInput"
-                                       multiple
-                                       accept="image/*"
-                                       webkitdirectory
-                                       directory
-                                       style="display:none;"
-                                       aria-label="Batch Training Images">
+                            <button class="batch-train-btn" id="batchTrainBtn" onclick="batchTrain()" disabled>
+                                🎯 Train All Images
+                            </button>
 
-                                <button class="file-upload-btn"
-                                        onclick="document.getElementById('batchFileInput').click()">
-                                    📤 Choose Folder / Multiple Images
-                                </button>
-
-                                <div id="batchFileList" class="file-list"></div>
+                            <div id="batchProgress" class="progress-container">
+                                <div class="progress-bar">
+                                    <div class="progress-fill" id="progressFill" style="width: 0%;">0%</div>
+                                </div>
+                                <div class="progress-text" id="progressText">Ready to train</div>
                             </div>
 
-                            <!-- RIGHT -->
-                            <div>
-                                <label for="batchCharInput"
-                                       style="font-size:0.8em;color:#ffc107;font-weight:700;display:block;margin-bottom:6px;">
-                                    Enter Kannada Letter
-                                </label>
-
-                                <input type="text"
-                                       id="batchCharInput"
-                                       class="batch-char-input"
-                                       placeholder="Type letter (ex: ಅ)"
-                                       maxlength="3"
-                                       aria-label="Batch Character">
-
-                                <small style="display:block;color:#daa520;font-size:0.75em;margin-bottom:10px;">
-                                    Tip: You can also select letter from below grids.
-                                </small>
-
-                                <button class="batch-train-btn" id="batchTrainBtn" onclick="batchTrain()" disabled>
-                                    🎯 Train All Images
-                                </button>
-
-                                <div id="batchProgress" class="progress-container">
-                                    <div class="progress-bar">
-                                        <div class="progress-fill" id="progressFill" style="width: 0%;">0%</div>
-                                    </div>
-                                    <div class="progress-text" id="progressText">Ready to train</div>
+                            <!-- Batch selection tabs -->
+                            <div class="section-divider">
+                                <div class="category-label quick-select-label">
+                                    📤 Quick Select Letter
                                 </div>
 
-                                <!-- Batch selection tabs -->
-                                <div style="margin-top:14px;">
-                                    <div class="category-label" style="border:none;margin:12px 0 8px;">
-                                        🔤 Quick Select Letter
-                                    </div>
+                                <div class="section-tabs" style="margin-bottom:12px;">
+                                    <button class="tab-btn active" onclick="switchBatchSelect('vowels', event)">Vowels</button>
+                                    <button class="tab-btn" onclick="switchBatchSelect('cons', event)">Cons</button>
+                                    <button class="tab-btn" onclick="switchBatchSelect('nums', event)">Nums</button>
+                                    <button class="tab-btn" onclick="switchBatchSelect('combo', event)">Combo</button>
+                                </div>
 
-                                    <div class="section-tabs" style="margin-bottom:12px;">
-                                        <button class="tab-btn active" onclick="switchBatchSelect('vowels', event)">Vowels</button>
-                                        <button class="tab-btn" onclick="switchBatchSelect('cons', event)">Cons</button>
-                                        <button class="tab-btn" onclick="switchBatchSelect('nums', event)">Nums</button>
-                                        <button class="tab-btn" onclick="switchBatchSelect('combo', event)">Combo</button>
-                                    </div>
+                                <!-- Vowels -->
+                                <div id="batch-select-vowels" class="tab-content active">
+                                    <div class="char-grid" id="batchVowelsGrid"></div>
+                                </div>
 
-                                    <!-- Vowels -->
-                                    <div id="batch-select-vowels" class="tab-content active">
-                                        <div class="char-grid" id="batchVowelsGrid"></div>
-                                    </div>
+                                <!-- Consonants -->
+                                <div id="batch-select-cons" class="tab-content">
+                                    <div class="char-grid" id="batchConsonantsGrid"></div>
+                                </div>
 
-                                    <!-- Consonants -->
-                                    <div id="batch-select-cons" class="tab-content">
-                                        <div class="char-grid" id="batchConsonantsGrid"></div>
-                                    </div>
+                                <!-- Numbers -->
+                                <div id="batch-select-nums" class="tab-content">
+                                    <div class="char-grid" id="batchNumbersGrid"></div>
+                                </div>
 
-                                    <!-- Numbers -->
-                                    <div id="batch-select-nums" class="tab-content">
-                                        <div class="char-grid" id="batchNumbersGrid"></div>
-                                    </div>
-
-                                    <!-- Combo -->
-                                    <div id="batch-select-combo" class="tab-content">
-                                        <div class="combination-builder" style="border-color:#ffc107;">
-                                            <h3 style="color:#ffc107;">🔨 Batch Combo Builder</h3>
-                                            <div class="combination-display" id="batchCombinationDisplay">
-                                                <span style="color: #999; font-size: 0.9rem;">Select below</span>
-                                            </div>
-
-                                            <button class="combo-btn use" onclick="useBatchCombination()">✓ Use Combination</button>
-                                            <button class="combo-btn clear" onclick="clearBatchCombination()">✗ Clear</button>
+                                <!-- Combo -->
+                                <div id="batch-select-combo" class="tab-content">
+                                    <div class="combination-builder" style="border-color:#ffc107;">
+                                        <h3 style="color:#ffc107;">🔨 Batch Combo Builder</h3>
+                                        <div class="combination-display" id="batchCombinationDisplay">
+                                            <span class="combo-placeholder">Select below</span>
                                         </div>
 
-                                        <div class="category-label">Consonants</div>
-                                        <div class="char-grid" id="batchComboConsonantsGrid"></div>
-
-                                        <div class="category-label">Vowel Signs</div>
-                                        <div class="char-grid" id="batchVowelSignsGrid"></div>
+                                        <button class="combo-btn use" onclick="useBatchCombination()">✓ Use Combination</button>
+                                        <button class="combo-btn clear" onclick="clearBatchCombination()">✗ Clear</button>
                                     </div>
-                                </div>
 
+                                    <div class="category-label">Consonants</div>
+                                    <div class="char-grid" id="batchComboConsonantsGrid"></div>
+
+                                    <div class="category-label">Vowel Signs</div>
+                                    <div class="char-grid" id="batchVowelSignsGrid"></div>
+                                </div>
                             </div>
+
                         </div>
                     </div>
                 </div>
+            </div>
 
-                <!-- HISTORY TAB -->
+            <!-- ✅✅✅ NEW: ALL CHARACTERS TAB ✅✅✅ -->
+            <div id="allchars-tab" class="tab-content">
+                <div class="all-chars-section">
+                    <h3 style="color: #64b5f6; text-align: center; margin-bottom: 15px; font-size: 1.1em;">
+                        📚 ALL GRANTHA CHARACTERS
+                    </h3>
+
+                    <!-- Sub-tabs for Kannada and Hale -->
+                    <div class="section-tabs" style="margin-bottom: 15px;">
+                        <button class="tab-btn active" onclick="switchAllCharsTab('kannada-all', event)">
+                            🇮🇳 Kannada
+                        </button>
+                        <button class="tab-btn" onclick="switchAllCharsTab('hale-all', event)">
+                            🕉️ Grantha
+                        </button>
+                    </div>
+
+                    <!-- Kannada All Characters -->
+                    <div id="kannada-all" class="tab-content active">
+                        <div class="category-label">Vowels (ಸ್ವರಗಳು)</div>
+                        <div class="char-grid" id="allKannadaVowelsGrid"></div>
+
+                        <div class="category-label">Consonants (ವ್ಯಂಜನಗಳು)</div>
+                        <div class="char-grid" id="allKannadaConsonantsGrid"></div>
+
+                        <div class="category-label">Numbers (ಸಂಖ್ಯೆಗಳು)</div>
+                        <div class="char-grid" id="allKannadaNumbersGrid"></div>
+
+                        <div class="category-label">Vowel Signs (ಮಾತ್ರೆಗಳು)</div>
+                        <div class="char-grid" id="allKannadaVowelSignsGrid"></div>
+                    </div>
+
+                    <!-- Hale/Grantha All Characters -->
+                    <div id="hale-all" class="tab-content">
+                        <div class="category-label">Hale Vowels (ಹಳೆಗನ್ನಡ ಸ್ವರಗಳು)</div>
+                        <div class="char-grid" id="allHaleVowelsGrid"></div>
+
+                        <div class="category-label">Hale Consonants (ಹಳೆಗನ್ನಡ ವ್ಯಂಜನಗಳು)</div>
+                        <div class="char-grid" id="allHaleConsonantsGrid"></div>
+
+                        <div class="category-label">Hale Vowel Signs (ಮಾತ್ರೆಗಳು)</div>
+                        <div class="char-grid" id="allHaleVowelSignsGrid"></div>
+
+                        <div class="category-label">CV Combinations (Full Set)</div>
+                        <div class="char-grid" id="allHaleCombosGrid"></div>
+
+                        <div style="font-size: 0.75em; color: #888; margin-top: 10px; text-align: center;">
+                            Ancient Tamil-Sanskrit script
+                        </div>
+                    </div>
+                </div>
+            </div>
+<!-- HISTORY TAB -->
                 <div id="history-tab" class="tab-content">
                     <div class="history-section">
                         <h3>📊 Training History</h3>
@@ -1099,7 +1237,79 @@
                         </div>
                     </div>
                 </div>
-            </div>
+                </div> <!-- End of left-sidebar -->
+            </div> <!-- End of kannada-script-panel -->
+            
+            <!-- ✅✅ GRANTHA SCRIPT PANEL ✅✅ -->
+            <div id="grantha-script-panel" class="script-panel">
+                <div class="left-sidebar">
+                    <h3 class="sidebar-title">🕉️ Grantha Characters</h3>
+
+                    <!-- Grantha Tabs -->
+                    <div class="section-tabs">
+                        <button class="tab-btn main-tab-btn active" onclick="switchGranthaTab('vowels', event)">Vowels</button>
+                        <button class="tab-btn main-tab-btn" onclick="switchGranthaTab('consonants', event)">Consonants</button>
+                        <button class="tab-btn main-tab-btn" onclick="switchGranthaTab('combos', event)">Combos</button>
+                        <button class="tab-btn main-tab-btn" onclick="switchGranthaTab('all', event)">All</button>
+                        <button class="tab-btn main-tab-btn" onclick="switchGranthaTab('history', event)">History</button>
+                    </div>
+
+                    <!-- GRANTHA VOWELS TAB -->
+                    <div id="grantha-vowels-tab" class="tab-content active">
+                        <div class="category-label">Hale Vowels (ಹಳೆಗನ್ನಡ ಸ್ವರಗಳು)</div>
+                        <div class="char-grid" id="granthaVowelsGrid"></div>
+                    </div>
+
+                    <!-- GRANTHA CONSONANTS TAB -->
+                    <div id="grantha-consonants-tab" class="tab-content">
+                        <div class="category-label">Hale Consonants (ಹಳೆಗನ್ನಡ ವ್ಯಂಜನಗಳು)</div>
+                        <div class="char-grid" id="granthaConsonantsGrid"></div>
+                    </div>
+
+                    <!-- GRANTHA COMBOS TAB -->
+                    <div id="grantha-combos-tab" class="tab-content">
+                        <div class="category-label">Hale Consonant + Matra Combos (CV)</div>
+                        <div class="char-grid" id="granthaCombosGrid"></div>
+                    </div>
+
+                    <!-- ALL GRANTHA CHARACTERS TAB -->
+                    <div id="grantha-all-tab" class="tab-content">
+                        <div class="all-chars-section">
+                            <h3 style="color: #64b5f6; text-align: center; margin-bottom: 15px;">
+                                ALL GRANTHA CHARACTERS
+                            </h3>
+
+                            <div class="category-label">Hale Vowels</div>
+                            <div class="char-grid" id="granthaAllVowelsGrid"></div>
+
+                            <div class="category-label">Hale Consonants</div>
+                            <div class="char-grid" id="granthaAllConsonantsGrid"></div>
+
+                            <div class="category-label">Hale Vowel Signs</div>
+                            <div class="char-grid" id="granthaAllVowelSignsGrid"></div>
+
+                            <div class="category-label">CV Combinations (Full Set)</div>
+                            <div class="char-grid" id="granthaAllCombosGrid"></div>
+
+                            <div style="font-size: 0.75em; color: #888; margin-top: 10px; text-align: center;">
+                                Ancient Tamil-Sanskrit script
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- GRANTHA HISTORY TAB -->
+                    <div id="grantha-history-tab" class="tab-content">
+                        <div class="history-section">
+                            <h3>📊 Training History</h3>
+                            <div class="history-list" id="granthaHistoryList">
+                                <div style="text-align: center; color: #aaa; padding: 20px; font-size: 0.85em;">
+                                    No training history yet.<br>Start training to see your progress!
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div> <!-- End of left-sidebar -->
+            </div> <!-- End of grantha-script-panel -->
 
             <!-- PERFORMANCE METRICS -->
             <div class="metrics-card">
@@ -1258,9 +1468,9 @@
    ✅ CHARACTER ARRAYS
 ========================= */
 const kannadaVowels = ['ಅ','ಆ','ಇ','ಈ','ಉ','ಊ','ಋ','ಎ','ಏ','ಐ','ಒ','ಓ','ಔ'];
-const kannadaConsonants = ['ಕ','ಖ','ಗ','ಘ','ಙ','ಚ','ಛ','ಜ','ಝ','ಞ','ಟ','ಠ','ಡ','ಢ','ಣ','ತ','ಥ','ದ','ಧ','ನ','ಪ','ಫ','ಬ','ಭ','ಮ','ಯ','ರ','ಲ','ವ','ಶ','ಷ','ಸ','ಹ','ಳ','ೞ','ಱ'];
+const kannadaConsonants = ['ಕ','ಖ','ಗ','ಘ','ಙ','ಚ','ಛ','ಜ','ಝ','ಞ','ಟ','ಠ','ಡ','ಢ','ಣ','ತ','ಥ','ದ','ಧ','ನ','ಪ','ಫ','ಬ','ಭ','ಮ','ಯ','ರ','ಲ','ವ','ಶ','ಷ','ಸ','ಹ','ಳ'];
 const kannadaNumbers = ['೦','೧','೨','೩','೪','೫','೬','೭','೮','೯'];
-const kannadaVowelSigns = ['ಾ','ಿ','ೀ','ು','ೂ','ೃ','ೆ','ೇ','ೈ','ೊ','ೋ','ೌ','ಂ'];
+const kannadaVowelSigns = ['ಾ','ಿ','ೀ','ು','ೂ','ೃ','ೆ','ೇ','ೈ','ೊ','ೋ','ೌ','ಂ','ಃ'];
 
 // ✅ Hale Vowels (for Hale tab)
 const haleVowels = ['ಅ', 'ಆ', 'ಇ', 'ಈ', 'ಉ', 'ಊ', 'ಋ', 'ೠ', 'ಌ', 'ೡ', 'ಎ', 'ಏ', 'ಐ', 'ಒ', 'ಓ', 'ಔ'];
@@ -1272,12 +1482,45 @@ const haleConsonants = [
     'ಟ','ಠ','ಡ','ಢ','ಣ',
     'ತ','ಥ','ದ','ಧ','ನ',
     'ಪ','ಫ','ಬ','ಭ','ಮ',
-    'ಯ','ರ','ಱ','ಲ','ಳ','ೞ','ವ',
-    'ಶ','ಷ','ಸ','ಹ'
+    'ಯ','ರ','ಱ','ಲ','ೞ','ವ',
+    'ಶ','ಷ','ಸ','ಹ','ಳ'
 ];
 
 // ✅ Hale vowel signs / matras (for Hale tab combos)
-const haleVowelSigns = ['ಾ','ಿ','ೀ','ು','ೂ','ೃ','ೄ','ೆ','ೇ','ೈ','ೊ','ೋ','ೌ','ಂ'];
+// ✅ Hale vowel signs / matras (for Hale tab combos)
+const haleVowelSigns = ['ಾ','ಿ','ೀ','ು','ೂ','ೃ','ೄ','ೆ','ೇ','ೈ','ೊ','ೋ','ೌ','ಂ','𑌃'];
+
+// ✅✅ GRANTHA CHARACTERS (Ancient Tamil-Sanskrit Script) ✅✅
+const granthaCharacters = [
+    '𑌀', '𑌁', '𑌂', '𑌃', '𑌅', '𑌆', '𑌇', '𑌈', '𑌉', '𑌊',
+    '𑌋', '𑌌', '𑌍', '𑌎', '𑌏', '𑌐', '𑌑', '𑌒', '𑌓', '𑌔',
+    '𑌕', '𑌖', '𑌗', '𑌘', '𑌙', '𑌚', '𑌛', '𑌜', '𑌝', '𑌞',
+    '𑌟', '𑌠', '𑌡', '𑌢', '𑌣', '𑌤', '𑌥', '𑌦', '𑌧', '𑌨',
+    '𑌪', '𑌫', '𑌬', '𑌭', '𑌮', '𑌯', '𑌰', '𑌲', '𑌳', '𑌵',
+    '𑌶', '𑌷', '𑌸', '𑌹', '𑌼', '𑌽', '𑌾', '𑌿', '𑍀', '𑍁',
+    '𑍂', '𑍃', '𑍄', '𑍇', '𑍈', '𑍋', '𑍌', '𑍍', '𑍎', '𑍗',
+    '𑍝', '𑍞', '𑍟', '𑍠', '𑍡', '𑍢', '𑍣', '𑍦', '𑍧', '𑍨',
+    '𑍩', '𑍪', '𑍫', '𑍬', '𑍰', '𑍱', '𑍲', '𑍳', '𑍴'
+];
+
+// ✅ Grantha Vowels (subset for organized display)
+const granthaVowels = [
+    '𑌅', '𑌆', '𑌇', '𑌈', '𑌉', '𑌊', '𑌋', '𑌌', '𑌍', '𑌎',
+    '𑌏', '𑌐', '𑌑', '𑌒', '𑌓', '𑌔'
+];
+
+// ✅ Grantha Consonants (subset for organized display)
+const granthaConsonants = [
+    '𑌕', '𑌖', '𑌗', '𑌘', '𑌙', '𑌚', '𑌛', '𑌜', '𑌝', '𑌞',
+    '𑌟', '𑌠', '𑌡', '𑌢', '𑌣', '𑌤', '𑌥', '𑌦', '𑌧', '𑌨',
+    '𑌪', '𑌫', '𑌬', '𑌭', '𑌮', '𑌯', '𑌰', '𑌲', '𑌳', '𑌵',
+    '𑌶', '𑌷', '𑌸', '𑌹'
+];
+
+// ✅ Grantha Vowel Signs/Matras
+const granthaVowelSigns = [
+    '𑌾', '𑌿', '𑍀', '𑍁', '𑍂', '𑍃', '𑍄', '𑍇', '𑍈', '𑍋', '𑍌'
+];
 
 let currentBackbone = 'resnet';
 let currentMode = 'draw';
@@ -1364,19 +1607,58 @@ function populateGrid(gridId, chars, isCombo = false, isBatch = false) {
         </div>
     `).join('');
 }
+/* =========================
+   SCRIPT TAB SWITCHING (Kannada vs Grantha)
+========================= */
+function switchScriptTab(script, event) {
+    // Update script tab buttons
+    document.querySelectorAll('.script-tab-btn').forEach(btn => btn.classList.remove('active'));
+    event.target.classList.add('active');
 
+    // Update script panels
+    document.querySelectorAll('.script-panel').forEach(panel => panel.classList.remove('active'));
+    document.getElementById(`${script}-script-panel`).classList.add('active');
+}
+
+/* =========================
+   GRANTHA SUB-TABS
+========================= */
+function switchGranthaTab(tab, event) {
+    event.target.parentElement.querySelectorAll('.main-tab-btn').forEach(btn => btn.classList.remove('active'));
+    document.querySelectorAll('#grantha-vowels-tab, #grantha-consonants-tab, #grantha-combos-tab, #grantha-all-tab, #grantha-history-tab')
+        .forEach(content => content.classList.remove('active'));
+
+    event.target.classList.add('active');
+    document.getElementById(`grantha-${tab}-tab`).classList.add('active');
+
+    if (tab === 'history') refreshHistory();
+}
 /* =========================
    MAIN TAB SWITCH
 ========================= */
 function switchTab(tab, ev) {
     document.querySelectorAll('.main-tab-btn').forEach(btn => btn.classList.remove('active'));
-    document.querySelectorAll('#basic-tab, #combo-tab, #batch-tab, #history-tab, #halegannada-tab')
+    document.querySelectorAll('#basic-tab, #combo-tab, #batch-tab, #history-tab, #halegannada-tab, #allchars-tab')
         .forEach(content => content.classList.remove('active'));
 
     ev.target.classList.add('active');
     document.getElementById(`${tab}-tab`).classList.add('active');
 
     if (tab === 'history') refreshHistory();
+}
+/* =========================
+   ALL CHARS SUB-TAB SWITCH
+========================= */
+function switchAllCharsTab(subtab, event) {
+    // Update sub-tab buttons
+    event.target.parentElement.querySelectorAll('.tab-btn')
+        .forEach(btn => btn.classList.remove('active'));
+    event.target.classList.add('active');
+
+    // Update sub-tab content
+    document.querySelectorAll('#kannada-all, #hale-all')
+        .forEach(content => content.classList.remove('active'));
+    document.getElementById(subtab).classList.add('active');
 }
 
 /* =========================
@@ -1939,26 +2221,55 @@ document.addEventListener("keydown", function(e){
 ========================= */
 document.addEventListener('DOMContentLoaded', function() {
 
+    // ✅ KANNADA SCRIPT PANEL - Basic Tab
     populateGrid('vowelsGrid', kannadaVowels);
     populateGrid('consonantsGrid', kannadaConsonants);
     populateGrid('numbersGrid', kannadaNumbers);
 
-    // ✅ Hale tab: vowels + consonants + CV combos
+    // ✅ KANNADA SCRIPT PANEL - Hale Tab
     populateGrid('haleVowelsGrid', haleVowels);
     populateGrid('haleConsonantsGrid', haleConsonants);
 
     const haleCVCombos = generateCVCombos(haleConsonants, haleVowelSigns);
     populateGrid('haleCombosGrid', haleCVCombos);
 
+    // ✅ KANNADA SCRIPT PANEL - Combo Tab
     populateGrid('comboConsonantsGrid', kannadaConsonants, true);
     populateGrid('vowelSignsGrid', kannadaVowelSigns, true);
 
+    // ✅ KANNADA SCRIPT PANEL - Batch Tab
     populateGrid('batchVowelsGrid', kannadaVowels, false, true);
     populateGrid('batchConsonantsGrid', kannadaConsonants, false, true);
     populateGrid('batchNumbersGrid', kannadaNumbers, false, true);
 
     populateGrid('batchComboConsonantsGrid', kannadaConsonants, true, true);
     populateGrid('batchVowelSignsGrid', kannadaVowelSigns, true, true);
+
+    // ✅ KANNADA SCRIPT PANEL - All Chars Tab
+    populateGrid('allKannadaVowelsGrid', kannadaVowels);
+    populateGrid('allKannadaConsonantsGrid', kannadaConsonants);
+    populateGrid('allKannadaNumbersGrid', kannadaNumbers);
+    populateGrid('allKannadaVowelSignsGrid', kannadaVowelSigns);
+
+    // Hale/Grantha All (in Kannada panel "All Chars" tab)
+    populateGrid('allHaleVowelsGrid', haleVowels);
+    populateGrid('allHaleConsonantsGrid', haleConsonants);
+    populateGrid('allHaleVowelSignsGrid', haleVowelSigns);
+    populateGrid('allHaleCombosGrid', haleCVCombos);
+
+    // ✅✅ GRANTHA SCRIPT PANEL - Use Real Grantha Characters ✅✅
+    populateGrid('granthaVowelsGrid', granthaVowels);
+    populateGrid('granthaConsonantsGrid', granthaConsonants);
+    
+    // Generate Grantha CV combinations
+    const granthaCVCombos = generateCVCombos(granthaConsonants, granthaVowelSigns);
+    populateGrid('granthaCombosGrid', granthaCVCombos);
+
+    // Grantha "All" tab - use full Grantha character set
+    populateGrid('granthaAllVowelsGrid', granthaVowels);
+    populateGrid('granthaAllConsonantsGrid', granthaConsonants);
+    populateGrid('granthaAllVowelSignsGrid', granthaVowelSigns);
+    populateGrid('granthaAllCombosGrid', granthaCVCombos);
 
     refreshStats();
     refreshHistory();
